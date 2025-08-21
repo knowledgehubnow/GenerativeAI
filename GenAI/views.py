@@ -1,6 +1,9 @@
 from django.shortcuts import render
 from openai import OpenAI
 from django.conf import settings
+import requests
+from django.http import JsonResponse
+from .rag_pipeline import get_rag_answer
 
 # Create your views here.
 
@@ -49,3 +52,13 @@ def generate_image(request):
             "image_url": image_url
         })
     return render(request, "generate_image.html")
+
+def rag_chat(request):
+    if request.method == "POST":
+        query = request.POST.get("q", "")
+        if not query:
+            return JsonResponse({"error": "Query missing"}, status=400)
+
+        answer = get_rag_answer(query)
+        return render(request,"rag.html",{"query": query, "answer": answer})
+    return render(request,"rag.html")
